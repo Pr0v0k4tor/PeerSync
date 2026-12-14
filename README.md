@@ -1,1 +1,13 @@
-# PeerSync
+# PeerSync — сервис подбора учебных напарников
+
+Настольное приложение на C# / .NET 10 (WPF + MVVM, EF Core, SQL Server).
+Учебная практика, группа 9/3-РПО-24/1, 14.12.2026 – 25.12.2026.
+
+## Документация
+- ТЗ: `docs/gost/34.602-89_TZ.md`
+- Комплект ГОСТ: `docs/gost/README.md`
+- Roadmap: `docs/roadmap.md`
+- Команда и правила: `docs/team.md`
+
+## Ссылки
+Trello: ____  Slack: ____  Figma: ____
