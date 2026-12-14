@@ -10,4 +10,6 @@
 - Команда и правила: `docs/team.md`
 
 ## Ссылки
-Trello: ____  Slack: ____  Figma: ____
+Trello: https://trello.com/b/uwEh9KEm/peersync
+Slack: https://app.slack.com/t/peersync-workspace/join/k6CqBGTQCW8
+Figma: ____
