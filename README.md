@@ -12,4 +12,4 @@
 ## Ссылки
 Trello: https://trello.com/b/uwEh9KEm/peersync
 Slack: https://app.slack.com/t/peersync-workspace/join/k6CqBGTQCW8
-Figma: ____
+Figma: https://www.figma.com/design/KWwxU0dH9d9LQTPFDBBwe4/Untitled?node-id=1-132&t=QYurUD9UlO3U0Ma4-1
