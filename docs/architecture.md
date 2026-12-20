@@ -41,7 +41,7 @@
 
 ## 5. Данные
 
-9 таблиц в 3НФ: `Users`, `Profiles`, `Subjects`, `UserSubjects`, `Goals`, `UserGoals`, `Availability`, `MatchRequests`, `Messages`. Схема ведётся миграциями EF Core (скрипты `db/01_schema.sql`, `db/seed.sql` задают ту же схему и справочники). Множественные внешние ключи к `Users` настроены с `DeleteBehavior.Restrict`.
+9 таблиц в 3НФ: `Users`, `Profiles`, `Subjects`, `UserSubjects`, `Goals`, `UserGoals`, `Availability`, `MatchRequests`, `Messages`. Схема ведётся миграциями EF Core (папка `src/PeerSync/Migrations`), справочники заполняет `db/seed.sql`. Множественные внешние ключи к `Users` настроены с `DeleteBehavior.Restrict`.
 
 ## 6. Системные компоненты
 
