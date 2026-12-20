@@ -19,3 +19,17 @@
 Trello: https://trello.com/b/uwEh9KEm/peersync
 Slack: https://app.slack.com/t/peersync-workspace/join/k6CqBGTQCW8
 Figma: https://www.figma.com/design/KWwxU0dH9d9LQTPFDBBwe4/Untitled?node-id=1-132&t=QYurUD9UlO3U0Ma4-1
+
+
+## Запуск (Windows 10/11, .NET 10 SDK, SQL Server LocalDB или Express)
+1. Клонировать репозиторий и открыть `PeerSync.sln` в Visual Studio.
+2. Создать базу миграцией EF Core: `Сервис - Диспетчер пакетов NuGet - Консоль диспетчера пакетов`, выбрать проект по умолчанию `PeerSync` и выполнить `Update-Database`. Миграция лежит в `src/PeerSync/Migrations`
+3. В SSMS по очереди выполнить `db/seed.sql` (предметы и цели), `db/seed_users.sql` (группы, администратор, преподаватель) и для демонстрации `db/seed_demo.sql` (тестовые студенты).
+4. Если сервер не `(localdb)\MSSQLLocalDB`, скопировать `src/PeerSync/appsettings.example.json` в `appsettings.local.json` и указать свою строку подключения
+5. Запустить проект `PeerSync` (F5 или `dotnet run --project src/PeerSync`).
+6. Войти: студента создать регистрацией; готовые учётные записи из `db/seed_users.sql`:
+   - администратор `admin` / `Admin12345`
+   - преподаватель `teacher` / `Teacher12345`
+   - студент_1 `student1` / `Student12345`
+   - студент_2 `student2` / `Student12345`
+   - студент_3 `student3` / `Student12345`
