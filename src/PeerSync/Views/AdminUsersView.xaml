@@ -1,0 +1,64 @@
+<UserControl x:Class="PeerSync.Views.AdminUsersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:PeerSync.Views">
+    <Grid Margin="28">
+        <!-- Определение строк основного интерфейса -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок и описание страницы -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Пользователи" Style="{StaticResource H1}"/>
+            <TextBlock Text="Управление учетными записями и контроль актуальности анкет"
+                       Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Панель отображения статуса -->
+        <views:StatusPanel Grid.Row="1"/>
+
+        <!-- Таблица управления пользователями -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,16,0,0" Padding="0">
+            <DockPanel>
+                <!-- Сводная информация о пользователях -->
+                <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" Style="{StaticResource Muted}" Margin="16,12"/>
+
+                <!-- Таблица со списком учётных записей -->
+                <DataGrid ItemsSource="{Binding Users}">
+                    <DataGrid.Columns>
+                        <!-- Имя пользователя -->
+                        <DataGridTextColumn Header="Пользователь" Binding="{Binding FullName, Mode=OneWay}" Width="2*"/>
+
+                        <!-- Логин пользователя -->
+                        <DataGridTextColumn Header="Логин" Binding="{Binding Email, Mode=OneWay}" Width="2*"/>
+
+                        <!-- Роль пользователя -->
+                        <DataGridTextColumn Header="Роль" Binding="{Binding RoleText, Mode=OneWay}" Width="1.3*"/>
+
+                        <!-- Информация об анкете -->
+                        <DataGridTextColumn Header="Анкета" Binding="{Binding Note, Mode=OneWay}" Width="1.8*"/>
+
+                        <!-- Текущий статус учётной записи -->
+                        <DataGridTextColumn Header="Статус" Binding="{Binding StatusText, Mode=OneWay}" Width="1.3*"/>
+
+                        <!-- Столбец с кнопкой блокировки пользователя -->
+                        <DataGridTemplateColumn Width="1.6*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding BlockButtonText}" Style="{StaticResource SecondaryButton}"
+                                            Padding="12,5" HorizontalAlignment="Left"
+                                            Visibility="{Binding CanToggle, Converter={StaticResource BoolToVisibility}}"
+                                            Command="{Binding DataContext.ToggleBlockCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

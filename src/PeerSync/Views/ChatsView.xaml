@@ -1,0 +1,50 @@
+<UserControl x:Class="PeerSync.Views.ChatsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:PeerSync.Views">
+    <Grid Margin="28">
+        <!-- Определение строк основного интерфейса -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок и описание страницы -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Чаты" Style="{StaticResource H1}"/>
+            <TextBlock Text="Переписка с напарниками, принявшими ваш запрос."
+                       Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Панель отображения статуса -->
+        <views:StatusPanel Grid.Row="1"/>
+
+        <!-- Список доступных чатов -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,16,0,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Chats}">
+                    <!-- Шаблон отображения отдельного чата -->
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,12">
+                                <DockPanel>
+                                    <!-- Кнопка открытия переписки -->
+                                    <Button DockPanel.Dock="Right" Content="Открыть чат" Padding="14,6"
+                                            Command="{Binding DataContext.OpenChatCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"/>
+
+                                    <!-- Имя собеседника и информация о чате -->
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15"/>
+                                        <TextBlock Text="{Binding Details}" Style="{StaticResource Muted}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

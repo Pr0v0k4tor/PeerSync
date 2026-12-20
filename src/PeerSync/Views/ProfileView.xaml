@@ -1,0 +1,98 @@
+<UserControl x:Class="PeerSync.Views.ProfileView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:PeerSync.Views">
+    <Grid Margin="28">
+        <!-- Определение строк основного интерфейса -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок и описание страницы -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Профиль" Style="{StaticResource H1}"/>
+            <TextBlock Text="Расскажите о себе, чтобы находить подходящих напарников."
+                       Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Панель отображения статуса -->
+        <views:StatusPanel Grid.Row="1"/>
+
+        <!-- Область прокрутки с настройками профиля -->
+        <ScrollViewer Grid.Row="2" Margin="0,16,0,0" VerticalScrollBarVisibility="Auto">
+            <Border Style="{StaticResource Card}">
+                <StackPanel MaxWidth="640" HorizontalAlignment="Left">
+                    <!-- Поле ввода никнейма -->
+                    <TextBlock Text="Никнейм" Style="{StaticResource FieldLabel}" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding Nickname, UpdateSourceTrigger=PropertyChanged}" MaxLength="50"/>
+
+                    <!-- Выбор курса и учебной группы -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Курс обучения" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox ItemsSource="{Binding Courses}" SelectedItem="{Binding SelectedCourse}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Учебная группа" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup}"
+                                      DisplayMemberPath="Name"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Выбор часового пояса -->
+                    <TextBlock Text="Часовой пояс" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox ItemsSource="{Binding TimeZones}" SelectedItem="{Binding SelectedTimeZone}"
+                              DisplayMemberPath="DisplayName"/>
+
+                    <!-- Список предметов с возможностью множественного выбора -->
+                    <TextBlock Text="Предметы (выберите минимум один)" Style="{StaticResource FieldLabel}" Margin="0,20,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Subjects}">
+                        <!-- Расположение элементов в несколько строк -->
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <!-- Шаблон отображения предмета -->
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                          Style="{StaticResource ChipCheckBox}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Список целей обучения с множественным выбором -->
+                    <TextBlock Text="Цели обучения (выберите минимум одну)" Style="{StaticResource FieldLabel}" Margin="0,12,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Goals}">
+                        <!-- Расположение элементов в несколько строк -->
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <!-- Шаблон отображения цели -->
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                          Style="{StaticResource ChipCheckBox}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+
+        <!-- Кнопка сохранения профиля -->
+        <Button Grid.Row="3" Content="Сохранить профиль" Command="{Binding SaveCommand}"
+                HorizontalAlignment="Right" Margin="0,16,0,0" Padding="24,10"/>
+    </Grid>
+</UserControl>

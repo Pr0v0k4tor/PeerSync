@@ -1,0 +1,112 @@
+<UserControl x:Class="PeerSync.Views.AdminReferencesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:PeerSync.Views">
+    <Grid Margin="28">
+        <!-- Определение строк основного интерфейса -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок и описание страницы -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Справочники" Style="{StaticResource H1}"/>
+            <TextBlock Text="Предметы и цели обучения, из которых студенты выбирают в профиле."
+                       Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Панель отображения статуса -->
+        <views:StatusPanel Grid.Row="1"/>
+
+        <!-- Разделение справочников на две колонки -->
+        <Grid Grid.Row="2" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Раздел управления предметами -->
+            <Border Grid.Column="0" Style="{StaticResource Card}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Предметы" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+
+                    <!-- Поле ввода и кнопка добавления предмета -->
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right" Content="Добавить" Margin="10,0,0,0"
+                                Command="{Binding AddSubjectCommand}"/>
+                        <TextBox Text="{Binding NewSubject, UpdateSourceTrigger=PropertyChanged}" MaxLength="100"
+                                 ToolTip="Новый предмет">
+                            <!-- Добавление предмета клавишей Enter -->
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding AddSubjectCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                    </DockPanel>
+
+                    <!-- Список добавленных предметов -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Subjects}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,8">
+                                        <DockPanel>
+                                            <!-- Удаление выбранного предмета -->
+                                            <Button DockPanel.Dock="Right" Content="Удалить" Padding="12,4"
+                                                    Style="{StaticResource DangerButton}"
+                                                    Command="{Binding DataContext.DeleteSubjectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"/>
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- Раздел управления целями обучения -->
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Цели обучения" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+
+                    <!-- Поле ввода и кнопка добавления цели -->
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right" Content="Добавить" Margin="10,0,0,0"
+                                Command="{Binding AddGoalCommand}"/>
+                        <TextBox Text="{Binding NewGoal, UpdateSourceTrigger=PropertyChanged}" MaxLength="100"
+                                 ToolTip="Новая цель">
+                            <!-- Добавление цели клавишей Enter -->
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding AddGoalCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                    </DockPanel>
+
+                    <!-- Список добавленных целей обучения -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Goals}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,8">
+                                        <DockPanel>
+                                            <!-- Удаление выбранной цели -->
+                                            <Button DockPanel.Dock="Right" Content="Удалить" Padding="12,4"
+                                                    Style="{StaticResource DangerButton}"
+                                                    Command="{Binding DataContext.DeleteGoalCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"/>
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
