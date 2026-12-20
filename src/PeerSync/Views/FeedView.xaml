@@ -1,0 +1,100 @@
+<UserControl x:Class="PeerSync.Views.FeedView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:PeerSync.Views">
+    <Grid Margin="28">
+        <!-- Определение строк основного интерфейса -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок и описание страницы -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Напарники" Style="{StaticResource H1}"/>
+            <TextBlock Text="Студенты, с которыми у вас совпадают предметы, цели и расписание."
+                       Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Панель отображения статуса -->
+        <views:StatusPanel Grid.Row="1"/>
+
+        <!-- Список подходящих кандидатов -->
+        <ScrollViewer Grid.Row="2" Margin="0,16,0,0" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Candidates}">
+                <!-- Шаблон отображения карточки кандидата -->
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Информация о кандидате -->
+                                <StackPanel Grid.Column="0" Margin="0,0,24,0">
+                                    <TextBlock Text="{Binding Nickname}" Style="{StaticResource H2}"/>
+                                    <TextBlock Text="{Binding Info}" Style="{StaticResource Muted}"/>
+
+                                    <!-- Совпадающие предметы -->
+                                    <TextBlock Text="Общие предметы" Style="{StaticResource Muted}" FontSize="12" Margin="0,10,0,0"/>
+                                    <TextBlock Text="{Binding Subjects}"/>
+
+                                    <!-- Совпадающие цели обучения -->
+                                    <TextBlock Text="Цели обучения" Style="{StaticResource Muted}" FontSize="12" Margin="0,8,0,0"/>
+                                    <TextBlock Text="{Binding Goals}"/>
+
+                                    <!-- Совпадающее свободное время -->
+                                    <TextBlock Text="Общее время (ваш часовой пояс)" Style="{StaticResource Muted}" FontSize="12" Margin="0,8,0,0"/>
+                                    <TextBlock Text="{Binding Slots}"/>
+                                </StackPanel>
+
+                                <!-- Процент совпадения и действия -->
+                                <StackPanel Grid.Column="1" Width="200" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding PercentText}" FontSize="32" FontWeight="Bold"
+                                               Foreground="{StaticResource PrimaryBrush}" TextAlignment="Center"/>
+                                    <TextBlock Text="совпадения" Style="{StaticResource Muted}" TextAlignment="Center" Margin="0,0,0,10"/>
+
+                                    <!-- Отправка запроса на совместную работу -->
+                                    <Button Content="Отправить запрос"
+                                            Visibility="{Binding CanSend, Converter={StaticResource BoolToVisibility}}"
+                                            Command="{Binding DataContext.SendRequestCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"/>
+
+                                    <!-- Подтверждение выполнения совместной работы -->
+                                    <Button Content="Работа выполнена" Margin="0,6,0,0"
+                                            Visibility="{Binding CanComplete, Converter={StaticResource BoolToVisibility}}"
+                                            Command="{Binding DataContext.CompleteWorkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"/>
+
+                                    <!-- Статус выполнения работы -->
+                                    <TextBlock Text="{Binding WorkText}" Foreground="{StaticResource SuccessBrush}" FontWeight="SemiBold"
+                                               TextAlignment="Center" Margin="0,6,0,0"/>
+                                    <TextBlock Text="{Binding StateText}" Style="{StaticResource Muted}" TextAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Панель переключения страниц -->
+        <DockPanel Grid.Row="3" Margin="0,12,0,0" LastChildFill="False">
+            <!-- Переход на предыдущую страницу -->
+            <Button DockPanel.Dock="Left" Content="← Назад" Style="{StaticResource SecondaryButton}"
+                    Command="{Binding PreviousPageCommand}" IsEnabled="{Binding HasPrevious}"/>
+
+            <!-- Текущий номер страницы -->
+            <TextBlock DockPanel.Dock="Left" Text="{Binding PageText}" Style="{StaticResource Muted}"
+                       VerticalAlignment="Center" Margin="16,0"/>
+
+            <!-- Переход на следующую страницу -->
+            <Button DockPanel.Dock="Left" Content="Вперёд →" Style="{StaticResource SecondaryButton}"
+                    Command="{Binding NextPageCommand}" IsEnabled="{Binding HasNext}"/>
+        </DockPanel>
+    </Grid>
+</UserControl>

@@ -1,0 +1,83 @@
+<!-- Экран преподавателя
+     Таблица студентов с поиском и фильтрами -->
+<UserControl x:Class="PeerSync.Views.TeacherView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:PeerSync.Views">
+    <Grid Margin="28">
+        <!-- Экран делится на 4 строки: заголовок, сообщения, фильтры, таблица -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок и подпись -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Студенты и группы" Style="{StaticResource H1}"/>
+            <TextBlock Text="Просмотр студентов, их групп и статуса пары"
+                       Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Сообщения об ошибках и подсказки -->
+        <views:StatusPanel Grid.Row="1"/>
+
+        <!-- Панель поиска и фильтров -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,16,0,0" Padding="16">
+            <DockPanel>
+                <!-- Кнопка "Найти" справа -->
+                <Button DockPanel.Dock="Right" Content="Найти" Command="{Binding ApplyCommand}" Margin="12,0,0,0"/>
+                <!-- Слева: поле поиска и три выпадающих списка (группа, предмет, статус) -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Поиск по имени или нику -->
+                    <TextBox Grid.Column="0" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Поиск по имени студента или нику">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Return" Command="{Binding ApplyCommand}"/>
+                        </TextBox.InputBindings>
+                    </TextBox>
+                    <!-- Фильтр по группе -->
+                    <ComboBox Grid.Column="2" ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup}"
+                              DisplayMemberPath="Name"/>
+                    <!-- Фильтр по предмету -->
+                    <ComboBox Grid.Column="4" ItemsSource="{Binding Subjects}" SelectedItem="{Binding SelectedSubject}"
+                              DisplayMemberPath="Name"/>
+                    <!-- Фильтр по статусу пары -->
+                    <ComboBox Grid.Column="6" ItemsSource="{Binding States}" SelectedItem="{Binding SelectedState}"
+                              DisplayMemberPath="Name"/>
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <!-- Таблица студентов -->
+        <Border Grid.Row="3" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="0">
+            <DockPanel>
+                <!-- Строка сверху: сколько студентов найдено -->
+                <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" Style="{StaticResource Muted}" Margin="16,12"/>
+                <!-- Mode=OneWay - только чтение -->
+                <DataGrid ItemsSource="{Binding Students}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Студент" Binding="{Binding FullName, Mode=OneWay}" Width="2*"/>
+                        <DataGridTextColumn Header="Ник" Binding="{Binding Nickname, Mode=OneWay}" Width="*"/>
+                        <DataGridTextColumn Header="Группа" Binding="{Binding GroupName, Mode=OneWay}" Width="1.3*"/>
+                        <DataGridTextColumn Header="Курс" Binding="{Binding Course, Mode=OneWay}" Width="0.6*"/>
+                        <DataGridTextColumn Header="Предметы" Binding="{Binding Subjects, Mode=OneWay}" Width="2.5*"/>
+                        <DataGridTextColumn Header="Статус пары" Binding="{Binding PairText, Mode=OneWay}" Width="1.7*"/>
+                        <DataGridTextColumn Header="Работа" Binding="{Binding WorkText, Mode=OneWay}" Width="1.2*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>
