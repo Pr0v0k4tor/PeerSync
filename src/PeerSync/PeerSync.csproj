@@ -8,6 +8,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>PeerSync</RootNamespace>
     <Version>1.0.0</Version>
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -30,6 +31,11 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.*" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.*" />
     <PackageReference Include="Serilog.Sinks.File" Version="7.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- иконка окна (вшивается в exe) -->
+    <Resource Include="Assets\icon.ico" />
   </ItemGroup>
 
   <ItemGroup>

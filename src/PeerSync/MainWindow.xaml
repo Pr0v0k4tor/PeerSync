@@ -6,6 +6,7 @@
         xmlns:vm="clr-namespace:PeerSync.ViewModels"
         xmlns:views="clr-namespace:PeerSync.Views"
         Title="PeerSync — подбор учебных напарников"
+        Icon="Assets/icon.ico"
         Width="1280" Height="720" MinWidth="1024" MinHeight="600"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BackgroundBrush}"
@@ -50,12 +51,13 @@
         </DataTemplate>
     </Window.Resources>
 
-    <!-- Деление окна на 2 строки
-         Сверху плашка о версии снизу остальное -->
+    <!-- Деление окна на 3 строки
+         Сверху плашка о версии, в середине меню и экран, внизу статус-бар -->
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- Верхняя плашка о версии
@@ -123,5 +125,28 @@
             <!-- Подставляется текущий экран  -->
             <ContentControl Grid.Column="1" Content="{Binding CurrentPage}"/>
         </Grid>
+
+        <!-- Статус-бар внизу окна
+             Слева: что сейчас открыто. Справа: состояние чата, пользователь, версия -->
+        <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0"
+                Padding="16,5">
+            <DockPanel>
+                <!-- Версия приложения -->
+                <TextBlock DockPanel.Dock="Right" Text="{Binding AppVersion}" Foreground="{StaticResource MutedBrush}"
+                           FontSize="12" Margin="16,0,0,0"/>
+
+                <!-- Имя пользователя (виден после входа) -->
+                <TextBlock DockPanel.Dock="Right" Text="{Binding UserName}" Foreground="{StaticResource MutedBrush}"
+                           FontSize="12" Margin="16,0,0,0"
+                           Visibility="{Binding IsLoggedIn, Converter={StaticResource BoolToVisibility}}"/>
+
+                <!-- Состояние TCP-чата -->
+                <TextBlock DockPanel.Dock="Right" Text="{Binding ChatStatus}" Foreground="{StaticResource MutedBrush}"
+                           FontSize="12"/>
+
+                <!-- Текущий раздел -->
+                <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource MutedBrush}" FontSize="12"/>
+            </DockPanel>
+        </Border>
     </Grid>
 </Window>

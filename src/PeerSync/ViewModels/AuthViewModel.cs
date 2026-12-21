@@ -27,8 +27,14 @@ public partial class AuthViewModel : ViewModelBase
     // Электронная почта пользователя.
     [ObservableProperty] private string _email = "";
 
-    // Полное имя пользователя для регистрации.
-    [ObservableProperty] private string _fullName = "";
+    // ФИО при регистрации вводится тремя полями.
+    [ObservableProperty] private string _lastName = "";
+    [ObservableProperty] private string _firstName = "";
+    [ObservableProperty] private string _middleName = "";
+
+    // Склеивает фамилию, имя и отчество в одну строку (в БД хранится одним полем FullName).
+    public static string JoinFullName(string last, string first, string middle) =>
+        string.Join(" ", new[] { last, first, middle }.Select(x => (x ?? "").Trim()).Where(x => x.Length > 0));
 
     // Пароль
     public string Password { get; set; } = "";
@@ -79,8 +85,12 @@ public partial class AuthViewModel : ViewModelBase
                     return;
                 }
 
+                // Фамилия и имя обязательны, отчество нет.
+                if (string.IsNullOrWhiteSpace(LastName)) { ErrorMessage = "Введите фамилию."; return; }
+                if (string.IsNullOrWhiteSpace(FirstName)) { ErrorMessage = "Введите имя."; return; }
+
                 // Создаёт новый аккаунт через сервис авторизации.
-                result = await _auth.RegisterAsync(Email, FullName, Password);
+                result = await _auth.RegisterAsync(Email, JoinFullName(LastName, FirstName, MiddleName), Password);
             }
             else
             {

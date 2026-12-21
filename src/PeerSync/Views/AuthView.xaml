@@ -28,10 +28,16 @@
                 <TextBlock Text="{Binding Title}" Style="{StaticResource H1}"/>
                 <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Muted}" Margin="0,4,0,12"/>
 
-                <!-- Поле ФИО отображается только при регистрации -->
+                <!-- Фамилия, имя и отчество отображаются только при регистрации -->
                 <StackPanel Visibility="{Binding IsRegisterMode, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="ФИО" Style="{StaticResource FieldLabel}"/>
-                    <TextBox Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged}" MaxLength="100"/>
+                    <TextBlock Text="Фамилия" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" MaxLength="40"/>
+
+                    <TextBlock Text="Имя" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" MaxLength="30"/>
+
+                    <TextBlock Text="Отчество (если есть)" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding MiddleName, UpdateSourceTrigger=PropertyChanged}" MaxLength="30"/>
                 </StackPanel>
 
                 <!-- Поле ввода логина -->
@@ -40,7 +46,15 @@
 
                 <!-- Поле ввода пароля -->
                 <TextBlock Text="Пароль" Style="{StaticResource FieldLabel}"/>
-                <PasswordBox x:Name="PasswordBox" PasswordChanged="OnPasswordChanged"/>
+                <!-- Две одинаковые по месту рамки: PasswordBox (точки) и TextBox (видимый пароль).
+                     Кнопка-глазик справа переключает, какая из них видна -->
+                <Grid>
+                    <PasswordBox x:Name="PasswordBox" PasswordChanged="OnPasswordChanged" Padding="8,6,36,6"/>
+                    <TextBox x:Name="PasswordText" Visibility="Collapsed" TextChanged="OnPasswordTextChanged" Padding="8,6,36,6"/>
+                    <Button x:Name="EyeButton" Content="👁" Click="OnEyeClick" Style="{StaticResource LinkButton}"
+                            HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0"
+                            Padding="6,2" ToolTip="Показать пароль" Focusable="False"/>
+                </Grid>
 
                 <!-- Подсказка о минимальной длине пароля -->
                 <TextBlock Text="Не менее 8 символов" Style="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0"
@@ -49,7 +63,13 @@
                 <!-- Поле подтверждения пароля при регистрации -->
                 <StackPanel Visibility="{Binding IsRegisterMode, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock Text="Повторите пароль" Style="{StaticResource FieldLabel}"/>
-                    <PasswordBox x:Name="ConfirmBox" PasswordChanged="OnConfirmChanged"/>
+                    <Grid>
+                        <PasswordBox x:Name="ConfirmBox" PasswordChanged="OnConfirmChanged" Padding="8,6,36,6"/>
+                        <TextBox x:Name="ConfirmText" Visibility="Collapsed" TextChanged="OnConfirmTextChanged" Padding="8,6,36,6"/>
+                        <Button x:Name="ConfirmEyeButton" Content="👁" Click="OnConfirmEyeClick" Style="{StaticResource LinkButton}"
+                                HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0"
+                                Padding="6,2" ToolTip="Показать пароль" Focusable="False"/>
+                    </Grid>
                 </StackPanel>
 
                 <!-- Панель отображения сообщений и ошибок -->
