@@ -24,6 +24,9 @@ public partial class App : Application
     // контейнер зависимостей DI
     private ServiceProvider? _provider;
 
+    // чат-сервер
+    private ChatRelayServer? _chatServer;
+
     // автоматический вызов
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -81,6 +84,17 @@ public partial class App : Application
         MainWindow = window;
         window.Show();
 
+        // TCP-чат: сервер и клиент
+        var chatHost = config["Chat:Host"] ?? "127.0.0.1";
+        var chatPort = int.TryParse(config["Chat:Port"], out var port) ? port : 5050;
+        if (chatHost is "127.0.0.1" or "localhost")
+        {
+            var server = new ChatRelayServer();
+            if (server.TryStart(chatPort)) _chatServer = server;   // порт занят - сервер уже запущен в другом окне
+            else server.Dispose();
+        }
+        _provider.GetRequiredService<ChatClient>().Start(chatHost, chatPort);
+
         // Проверка версии приложения
         _ = mainVm.CheckVersionAsync();
     }
@@ -112,6 +126,9 @@ public partial class App : Application
 
         // Сетевой компонент
         services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(5) });   // сетевой таймаут 5 с (NF-07)
+
+        // TCP-клиент чата
+        services.AddSingleton<ChatClient>();
 
         // Клиент проверки версии получает HttpClient и логгер из контейнера
         services.AddSingleton(sp => new VersionCheckClient(sp.GetRequiredService<HttpClient>(), Log.Logger));
@@ -146,6 +163,8 @@ public partial class App : Application
     {
         Log.Information("PeerSync остановлен");
         Log.CloseAndFlush();    // запись остатков в журнал и закрытие
+        _provider?.GetService<ChatClient>()?.Dispose();   // закрытие TCP-клиента
+        _chatServer?.Dispose();                           // остановка чат-сервера
         _provider?.Dispose();   // освобождение сервисов
         base.OnExit(e);
     }

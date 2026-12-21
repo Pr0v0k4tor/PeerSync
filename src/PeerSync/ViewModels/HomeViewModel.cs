@@ -1,7 +1,9 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PeerSync.Data.Entities;
+using PeerSync.Models;
 using PeerSync.Services;
 namespace PeerSync.ViewModels;
 
@@ -24,6 +26,15 @@ public partial class HomeViewModel : ViewModelBase
 
     // Событие перехода в выбранный раздел приложения
     public event Action<string>? NavigateRequested;
+
+    // Событие открытия чата с принятым напарником
+    public event Action<RequestItem>? OpenChatRequested;
+
+    // Список вероятных напарников для блока внизу страницы
+    public ObservableCollection<CandidateCardVm> Partners { get; } = [];
+
+    // Показывать ли подсказку, что список пуст
+    [ObservableProperty] private bool _partnersEmpty;
 
     // Свойства для отображения приветствия, даты и сводной информации
     [ObservableProperty] private string _greeting = "";
@@ -85,6 +96,11 @@ public partial class HomeViewModel : ViewModelBase
             // Получение первого результата подбора напарников
             var feed = await _matching.GetFeedAsync(user.Id, 1);
 
+            // Заполнение блока «Напарники» (первая страница ленты, до 20 студентов)
+            Partners.Clear();
+            foreach (var c in feed.Items) Partners.Add(new CandidateCardVm(c));
+            PartnersEmpty = Partners.Count == 0;
+
             if (feed.TotalCount == 0)
             {
                 // Отображение сообщения, если подходящие напарники не найдены
@@ -98,6 +114,47 @@ public partial class HomeViewModel : ViewModelBase
                 MatchesText = $"Лучшее совпадение — {feed.Items[0].Percent}%";
             }
         });
+    }
+
+    // Отправить запрос выбранному студенту
+    [RelayCommand]
+    private Task SendRequestAsync(CandidateCardVm? card) =>
+        ActAsync(card, () => _chat.SendRequestAsync(_session.User!.Id, card!.Card.UserId), $"Запрос студенту «{card?.Nickname}» отправлен");
+
+    // Принять входящий запрос
+    [RelayCommand]
+    private Task AcceptAsync(CandidateCardVm? card) =>
+        ActAsync(card, () => _chat.RespondAsync(_session.User!.Id, card!.Card.RequestId!.Value, true), $"Вы в паре со студентом «{card?.Nickname}»");
+
+    // Отклонить входящий запрос
+    [RelayCommand]
+    private Task DeclineAsync(CandidateCardVm? card) =>
+        ActAsync(card, () => _chat.RespondAsync(_session.User!.Id, card!.Card.RequestId!.Value, false), $"Запрос студента «{card?.Nickname}» отклонён");
+
+    // Открыть чат с принятым напарником
+    [RelayCommand]
+    private void OpenChat(CandidateCardVm? card)
+    {
+        if (card?.Card.RequestId is not int requestId || !card.CanOpenChat) return;
+        OpenChatRequested?.Invoke(new RequestItem(requestId, card.Card.UserId, card.Nickname, card.Card.Percent,
+            RequestStatus.Accepted, DateTime.UtcNow));
+    }
+
+    // Общий порядок для кнопок списка: выполнить действие, показать результат, обновить страницу
+    private async Task ActAsync(CandidateCardVm? card, Func<Task<Result>> action, string okText)
+    {
+        if (card is null) return;
+
+        string? error = null;
+        await RunAsync(async () =>
+        {
+            var result = await action();
+            if (!result.Success) error = result.Error;
+        });
+
+        await LoadAsync();
+        if (error is not null) ErrorMessage = error;
+        else InfoMessage = okText;
     }
 
     // Команда перехода в выбранный раздел приложения

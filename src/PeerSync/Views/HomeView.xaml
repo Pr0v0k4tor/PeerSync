@@ -70,6 +70,73 @@
                     </StackPanel>
                 </Border>
             </Grid>
+
+            <!-- Блок «Напарники»: прокручиваемый список вероятных студентов -->
+            <Border Style="{StaticResource Card}" Margin="0,20,0,0">
+                <StackPanel>
+                    <TextBlock Text="Напарники" Style="{StaticResource TileTitle}"/>
+                    <TextBlock Text="Подходящие студенты: статус запроса и быстрые действия" Style="{StaticResource Muted}" Margin="0,4,0,12"/>
+
+                    <!-- Подсказка, если список пуст -->
+                    <TextBlock Text="Пока нет подходящих студентов. Заполните профиль: нужен хотя бы один общий предмет."
+                               Style="{StaticResource Muted}"
+                               Visibility="{Binding PartnersEmpty, Converter={StaticResource BoolToVisibility}}"/>
+
+                    <!-- Список с прокруткой: высота ограничена -->
+                    <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Partners}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <!-- Одна строка: имя, процент, статус, кнопки -->
+                                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="70"/>
+                                                <ColumnDefinition Width="150"/>
+                                                <ColumnDefinition Width="260"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Имя и группа -->
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Nickname}" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding Info}" Style="{StaticResource Muted}" FontSize="12"/>
+                                            </StackPanel>
+
+                                            <!-- Процент совпадения -->
+                                            <TextBlock Grid.Column="1" Text="{Binding PercentText}" FontWeight="Bold" FontSize="16"
+                                                       Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center"/>
+
+                                            <!-- Статус: принят или нет -->
+                                            <TextBlock Grid.Column="2" Text="{Binding StatusLabel}" VerticalAlignment="Center"/>
+
+                                            <!-- Кнопки зависят от статуса -->
+                                            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                                <Button Content="Отправить запрос" Margin="0,0,6,0"
+                                                        Visibility="{Binding CanSend, Converter={StaticResource BoolToVisibility}}"
+                                                        Command="{Binding DataContext.SendRequestCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="Принять" Margin="0,0,6,0"
+                                                        Visibility="{Binding CanRespond, Converter={StaticResource BoolToVisibility}}"
+                                                        Command="{Binding DataContext.AcceptCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="Отклонить" Style="{StaticResource DangerButton}" Margin="0,0,6,0"
+                                                        Visibility="{Binding CanRespond, Converter={StaticResource BoolToVisibility}}"
+                                                        Command="{Binding DataContext.DeclineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="Открыть чат" Style="{StaticResource SecondaryButton}"
+                                                        Visibility="{Binding CanOpenChat, Converter={StaticResource BoolToVisibility}}"
+                                                        Command="{Binding DataContext.OpenChatCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

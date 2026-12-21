@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PeerSync", "src\PeerSync\PeerSync.csproj", "{A7DA8A63-9212-462E-B4DF-61A57070B11A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PeerSync.Tests", "tests\PeerSync.Tests\PeerSync.Tests.csproj", "{B2F5C1D4-6A7E-4C3B-9E1D-2A8F4B6C7D90}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,5 +17,9 @@ Global
 		{A7DA8A63-9212-462E-B4DF-61A57070B11A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A7DA8A63-9212-462E-B4DF-61A57070B11A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A7DA8A63-9212-462E-B4DF-61A57070B11A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B2F5C1D4-6A7E-4C3B-9E1D-2A8F4B6C7D90}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B2F5C1D4-6A7E-4C3B-9E1D-2A8F4B6C7D90}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B2F5C1D4-6A7E-4C3B-9E1D-2A8F4B6C7D90}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B2F5C1D4-6A7E-4C3B-9E1D-2A8F4B6C7D90}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

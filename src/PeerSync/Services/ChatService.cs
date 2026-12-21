@@ -26,8 +26,8 @@ public interface IChatService
     // Проверяет, выполнена ли совместная работа
     Task<bool> IsWorkCompletedAsync(int userId, int requestId, CancellationToken ct = default);
 
-    // Отправляет сообщение в чат
-    Task<Result> SendMessageAsync(int userId, int requestId, string body, CancellationToken ct = default);
+    // Отправляет сообщение в чат и возвращает сохраненное сообщение
+    Task<Result<ChatMessage>> SendMessageAsync(int userId, int requestId, string body, CancellationToken ct = default);
 
     // Загружает новые сообщения после указанного ID
     Task<List<ChatMessage>> PollMessageAsync(int userId, int requestId, int afterId, CancellationToken ct = default);
@@ -200,31 +200,32 @@ public sealed class ChatService : IChatService
     }
 
     // Отправка сообщения
-    public async Task<Result> SendMessageAsync(int userId, int requestId, string body, CancellationToken ct = default)
+    public async Task<Result<ChatMessage>> SendMessageAsync(int userId, int requestId, string body, CancellationToken ct = default)
     {
         // Убираем пробелы 
         body = (body ?? "").Trim();
 
         // Проверяем, что сообщение не пустое и не превышает лимит
-        if (body.Length == 0) return Result.Fail("Введите сообщение.");
-        if (body.Length > MaxMessageLength) return Result.Fail("Сообщение не длиннее 1000 символов.");
+        if (body.Length == 0) return Result<ChatMessage>.Fail("Введите сообщение.");
+        if (body.Length > MaxMessageLength) return Result<ChatMessage>.Fail("Сообщение не длиннее 1000 символов.");
 
         await using var db = await _factory.CreateDbContextAsync(ct);
 
         // Проверяем доступ к чату принятой пары
-        if (!await HasAccessAsync(db, userId, requestId, ct)) return Result.Fail("Чат недоступен.");
+        if (!await HasAccessAsync(db, userId, requestId, ct)) return Result<ChatMessage>.Fail("Чат недоступен.");
 
         // Добавляем сообщение в базу данных
-        db.Messages.Add(new Message
+        var message = new Message
         {
             MatchRequestId = requestId,
             SenderUserId = userId,
             Body = body,
             SentAtUtc = DateTime.UtcNow
-        });
+        };
+        db.Messages.Add(message);
 
         await db.SaveChangesAsync(ct);
-        return Result.Ok();
+        return Result<ChatMessage>.Ok(new ChatMessage(message.Id, userId, body, message.SentAtUtc));
     }
 
     // Загрузка новых сообщений

@@ -37,9 +37,14 @@ public partial class MainViewModel : ObservableObject
     private readonly UserSession _session;
     private readonly IProfileService _profiles;
     private readonly VersionCheckClient _versionClient;
+    private readonly ChatClient _chatClient;
 
-    public MainViewModel(IServiceProvider services, UserSession session, IProfileService profiles, VersionCheckClient versionClient)
+    public MainViewModel(IServiceProvider services, UserSession session, IProfileService profiles, VersionCheckClient versionClient, ChatClient chatClient)
     {
+        _chatClient = chatClient;
+        // Статус-бар
+        _chatClient.ConnectionChanged += connected => ChatStatus = connected ? "Чат: подключён" : "Чат: нет связи";
+        ChatStatus = _chatClient.IsConnected ? "Чат: подключён" : "Чат: нет связи";
         _services = services;
         _session = session;
         _profiles = profiles;
@@ -58,6 +63,14 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _userName = "";
     [ObservableProperty] private string _userRoleText = "";
     [ObservableProperty] private string? _versionNotice;
+
+    // Статус-бар внизу окна
+    [ObservableProperty] private string _statusText = "Готово";
+    [ObservableProperty] private string _chatStatus = "Чат: нет связи";
+
+    // Версия приложения для статус-бара
+    public string AppVersion { get; } =
+        "v" + (Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0");
 
     // Проверка наличия новой версии приложения при запуске
     public async Task CheckVersionAsync()
@@ -91,6 +104,7 @@ public partial class MainViewModel : ObservableObject
 
         NavItems.Clear();
         IsLoggedIn = false;
+        StatusText = "Требуется вход";
         SetPage(auth);
     }
 
@@ -99,6 +113,7 @@ public partial class MainViewModel : ObservableObject
     {
         // Сохранение пользователя в текущей сессии
         _session.SignIn(user);
+        _ = _chatClient.SetUserAsync(user.Id);   // TCP-серверу: этот клиент - пользователь user.Id
         IsLoggedIn = true;
         UserName = user.FullName;
 
@@ -160,6 +175,7 @@ public partial class MainViewModel : ObservableObject
     private void Logout()
     {
         _session.SignOut();
+        _ = _chatClient.SetUserAsync(0);
         ShowAuth();
     }
 
@@ -180,6 +196,7 @@ public partial class MainViewModel : ObservableObject
             case "home":
                 var home = _services.GetRequiredService<HomeViewModel>();
                 home.NavigateRequested += k => _ = ShowAsync(k);
+                home.OpenChatRequested += r => OpenChat(r, "home");
                 page = home;
                 break;
 
@@ -209,6 +226,7 @@ public partial class MainViewModel : ObservableObject
 
         // Обновление выделенного пункта меню
         foreach (var n in NavItems) n.IsSelected = n.Key == key;
+        StatusText = "Раздел: " + (NavItems.FirstOrDefault(n => n.Key == key)?.Title ?? key);
 
         // Отображение страницы и загрузка её данных
         SetPage(page);
@@ -230,6 +248,7 @@ public partial class MainViewModel : ObservableObject
         foreach (var n in NavItems) n.IsSelected = n.Key == returnKey;
 
         // Отображение чата и запуск загрузки данных
+        StatusText = "Раздел: Чат";
         SetPage(chat);
         _ = chat.LoadAsync();
     }

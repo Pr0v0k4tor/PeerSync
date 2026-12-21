@@ -42,6 +42,21 @@ public sealed class CandidateCardVm
     // Текст о статусе выполнения работы.
     public string WorkText => Card.State == CardState.Paired && Card.WorkCompleted ? "Работа выполнена ✓" : "";
 
+    // Можно ли принять или отклонить запрос (кандидат сам отправил его нам).
+    public bool CanRespond => Card.State == CardState.Received;
+
+    // Можно ли открыть чат (запрос принят).
+    public bool CanOpenChat => Card.State == CardState.Paired;
+
+    // Короткий статус для списка на главной странице.
+    public string StatusLabel => Card.State switch
+    {
+        CardState.Sent => "Ожидает ответа",
+        CardState.Received => "Входящий запрос",
+        CardState.Paired => "Принят",
+        _ => "Запрос не отправлен"
+    };
+
     // Текст текущего состояния взаимодействия с кандидатом.
     public string StateText => Card.State switch
     {
